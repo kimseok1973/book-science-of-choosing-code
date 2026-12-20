@@ -15,6 +15,7 @@
 | `code/cj8451/extract_cj8451.R` | completejourney から、図に使うカテゴリーの取引、来店、品目と週ごとの販売、買い物かごの集計、チラシと陳列を CSV に書き出す |
 | `code/cj8451/load_cj8451.jl` | Julia から RCall で表を読み込み、Arrow 形式で保存する |
 | `code/cj8451/env_cj8451.sh` | 図をつくるときの設定（データの場所、期間など）をまとめたもの |
+| `code/make_count_tables.py` | 世帯 × ブランドの購買回数の CSV（`beer_hh_brand.csv`、`margarine_hh_brand.csv`、`turing_beer_brandA.csv`）を作る（付録 C、第 27 章の入力） |
 | `code/dunnhumby_figures.py` | 購買記録による図の大部分（第 1・8・10・11・17〜20・22 章など） |
 | `code/promo_repeat.py` | 値引きで初めて買った世帯の再購買（第 20 章） |
 | `code/choice_data.py`、`hier_mnl.py`、`hier_figures.py`、`ic.py` | ブランド選択モデルの推定と図（第 12・13・27 章）。`ic.py` は WAIC と PSIS-LOO |
@@ -87,11 +88,15 @@ julia -t 4 --project=turing turing_diagnostics.jl data/cj8451/turing_beer_brandA
 python3 turing_figures.py
 ```
 
-  入力の CSV は、世帯ごとに 1 行で、列は `x`（ブランド A の購買回数）と `n`（ビールの購買回数）です。
-- 付録 C の `nbd_dirichlet_turing.jl`：入力は、世帯 × ブランドの購買回数の CSV です。1 列目が世帯の番号、残りの列がブランドで、最後の列は「その他」でかまいません。
+  入力の CSV は、世帯ごとに 1 行で、列は `household_key`、`x`（ブランド A の購買回数）、`n`（ビールの購買回数）です。`python3 make_count_tables.py` で作れます（下の手順 4 の設定を読み込んでから実行します）。ビールの同じ買い物で金額が同じブランドが並ぶ場合（77 回）の選び方は、並べ替えの実装に依存するため、版によって `x` の合計が数回分ずれることがあります（本書の値は 3,547、このコードの現行版では 3,561）。
+- 付録 C の `nbd_dirichlet_turing.jl`：入力は、世帯 × ブランドの購買回数の CSV です。1 列目が世帯の番号、残りの列がブランドで、最後の列は「その他」でかまいません。`python3 make_count_tables.py beer margarine` で、`data/cj8451/beer_hh_brand.csv` と `margarine_hh_brand.csv` を作れます。ブランドの記号 A、B、… は購買機会の多い順で、マーガリンの G と H のように購買機会が近いブランドは、データの版によって入れ替わることがあります。
 
 シミュレーションの図（`sim_figures.py`）と模式図（`schematic_figures.py`）は、データがなくても作れます。乱数の種は固定してあるので、同じ版のソフトウェアなら同じ図ができるはずです。
 
 ## 注意
 
 本書のコードは、図を再現するためのもので、汎用の道具として作ったものではありません。カテゴリーの定義や期間の区切りは、本書の分析に合わせて決めています。別のデータや別のカテゴリーに使うときは、付録 A の加工の約束を確かめてから、必要なところを書き換えてください。
+
+## ライセンス
+
+コードは MIT ライセンスです（`LICENSE`）。データは含まれていません。84.51° のデータの扱いは、上の「データについて」を参照してください。
