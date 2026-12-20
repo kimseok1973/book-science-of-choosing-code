@@ -1,5 +1,5 @@
 # 第 27 章：バーンインの例（図 27.1）と、NUTS の出力の表示
-# ランダムウォークのメトロポリス・ヘイスティングス法（MH）を、ばらばらの出発点から 4 連鎖、各 2,000 回。始めのサンプルも残す。
+# ランダムウォークのメトロポリス・ヘイスティングス法（MH）を、ばらばらの出発点から 4 連鎖、各 4,000 回。始めのサンプルも残す。
 # 使い方: julia -t 4 --project=turing turing_burnin.jl [data.csv] [outdir]
 using Turing, MCMCChains, Distributions, CSV, DataFrames, Random, JSON3, LinearAlgebra
 const DATA = length(ARGS) >= 1 ? ARGS[1] : "turing_beer_brandA.csv"
@@ -14,16 +14,16 @@ d = CSV.read(DATA, DataFrame); x = Vector{Int}(d.x); n = Vector{Int}(d.n)
 end
 
 init = [(μ=0.05, κ=0.3), (μ=0.95, κ=50.0), (μ=0.2, κ=200.0), (μ=0.7, κ=0.5)]
-ch = sample(Xoshiro(2026111922), m_hier(x, n), MH(Matrix(0.03^2 * I(2))), MCMCThreads(), 2000, 4;
+ch = sample(Xoshiro(2026111922), m_hier(x, n), MH(Matrix(0.03^2 * I(2))), MCMCThreads(), 4000, 4;
             initial_params=init, chain_type=MCMCChains.Chains, progress=false)
 function stats(c)
     ss = DataFrame(summarystats(c[[:μ, :κ]]))
     Dict(string(r.parameters) => Dict("mean" => r.mean, "sd" => r.std, "rhat" => r.rhat, "ess_bulk" => r.ess_bulk, "ess_tail" => r.ess_tail) for r in eachrow(ss))
 end
-out = Dict("all" => stats(ch), "after500" => stats(ch[501:2000, :, :]), "after1000" => stats(ch[1001:2000, :, :]))
+out = Dict("all" => stats(ch), "after1000" => stats(ch[1001:4000, :, :]), "after2000" => stats(ch[2001:4000, :, :]))
 open(joinpath(OUT, "turing_burnin.json"), "w") do io; JSON3.pretty(io, out); end
 rows = DataFrame(chain=Int[], draw=Int[], param=String[], value=Float64[])
-for p in [:μ, :κ], c in 1:4, s in 1:2000; push!(rows, (c, s, string(p), ch[s, p, c])); end
+for p in [:μ, :κ], c in 1:4, s in 1:4000; push!(rows, (c, s, string(p), ch[s, p, c])); end
 CSV.write(joinpath(OUT, "chains_hier_rwmh.csv"), rows)
 JSON3.pretty(stdout, out); println()
 
