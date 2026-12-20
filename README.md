@@ -88,7 +88,7 @@ julia -t 4 --project=turing turing_diagnostics.jl data/cj8451/turing_beer_brandA
 python3 turing_figures.py
 ```
 
-  入力の CSV は、世帯ごとに 1 行で、列は `household_key`、`x`（ブランド A の購買回数）、`n`（ビールの購買回数）です。`python3 make_count_tables.py` で作れます（下の手順 4 の設定を読み込んでから実行します）。ビールの同じ買い物で金額が同じブランドが並ぶ場合（77 回）の選び方は、並べ替えの実装に依存するため、版によって `x` の合計が数回分ずれることがあります（本書の値は 3,547、このコードの現行版では 3,561）。
+  入力の CSV は、世帯ごとに 1 行で、列は `household_key`、`x`（ブランド A の購買回数）、`n`（ビールの購買回数）です。`python3 make_count_tables.py` で作れます（下の手順 4 の設定を読み込んでから実行します）。ビールの同じ買い物で金額が同じブランドが並ぶ場合（77 回）の選び方は、並べ替えの実装に依存するため、版によって `x` の合計が数回分ずれることがあります（本書の第 27 章は、このコードで作った CSV を使っていて、`x` の合計は 3,561 です）。
 - 付録 C の `nbd_dirichlet_turing.jl`：入力は、世帯 × ブランドの購買回数の CSV です。1 列目が世帯の番号、残りの列がブランドで、最後の列は「その他」でかまいません。`python3 make_count_tables.py beer margarine` で、`data/cj8451/beer_hh_brand.csv` と `margarine_hh_brand.csv` を作れます。ブランドの記号 A、B、… は購買機会の多い順で、マーガリンの G と H のように購買機会が近いブランドは、データの版によって入れ替わることがあります。
 
 シミュレーションの図（`sim_figures.py`）と模式図（`schematic_figures.py`）は、データがなくても作れます。乱数の種は固定してあるので、同じ版のソフトウェアなら同じ図ができるはずです。
