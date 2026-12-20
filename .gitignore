@@ -1,0 +1,18 @@
+# データ（購買記録）は公開しない。例外は内閣府の統計から抜き出した表だけ
+code/data/*
+!code/data/cao_durables.csv
+
+# 作った図
+figures/*
+!figures/.gitkeep
+
+# 実行時にできるもの
+__pycache__/
+*.pyc
+*.rds
+*.arrow
+*.npz
+.Rhistory
+.RData
+.DS_Store
+Thumbs.db
